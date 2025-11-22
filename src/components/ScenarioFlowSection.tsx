@@ -59,23 +59,26 @@ export const ScenarioFlowSection = () => {
   // Set up the carousel API and handle slide changes
   useEffect(() => {
     if (!api) return;
-    
+
     const onSelect = () => {
       setActiveSlide(api.selectedScrollSnap());
     };
-    
+
     api.on("select", onSelect);
-    
+
     // Call once to set initial slide
     onSelect();
-    
+
     return () => {
-      api.off("select", onSelect);
+      if (api) { // Verificar que api existe antes del cleanup
+        api.off("select", onSelect);
+      }
     };
   }, [api]);
 
   // Intersection Observer to trigger animations when section is in view
   useEffect(() => {
+    const currentElement = sectionRef.current; // Guardar referencia antes del cleanup
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -86,13 +89,13 @@ export const ScenarioFlowSection = () => {
       { threshold: 0.1 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+    if (currentElement) {
+      observer.observe(currentElement);
     }
 
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
+      if (currentElement) {
+        observer.unobserve(currentElement);
       }
     };
   }, []);

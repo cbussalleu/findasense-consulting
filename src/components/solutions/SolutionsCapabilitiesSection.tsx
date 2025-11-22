@@ -15,15 +15,17 @@ export const SolutionsCapabilitiesSection = () => {
   useEffect(() => {
     if (hoveredPractice !== null) {
       setIsClickActive(true);
-    } else {
-      const timer = setTimeout(() => {
-        setIsClickActive(false);
-      }, 100);
-      return () => clearTimeout(timer);
+      return; // Return explícito para evitar el path sin cleanup
     }
+
+    const timer = setTimeout(() => {
+      setIsClickActive(false);
+    }, 100);
+    return () => clearTimeout(timer);
   }, [hoveredPractice]);
 
   useEffect(() => {
+    const currentElement = sectionRef.current; // Guardar referencia antes del cleanup
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -34,13 +36,13 @@ export const SolutionsCapabilitiesSection = () => {
       { threshold: 0.1 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+    if (currentElement) {
+      observer.observe(currentElement);
     }
 
     return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
+      if (currentElement) {
+        observer.unobserve(currentElement);
       }
     };
   }, []);
