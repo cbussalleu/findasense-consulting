@@ -14,7 +14,11 @@ export const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
+    let isMounted = true; // Flag para verificar si el componente está montado
+
     const handleScroll = () => {
+      if (!isMounted) return; // Evitar actualizaciones de estado si está desmontado
+
       if (window.scrollY > 10) {
         setIsScrolled(true);
       } else {
@@ -23,7 +27,10 @@ export const Navbar = () => {
     };
 
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      isMounted = false; // Marcar como desmontado
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   return (
